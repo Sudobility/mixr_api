@@ -1,6 +1,6 @@
 {
   "name": "mixr_api",
-  "version": "0.0.43",
+  "version": "0.0.44",
   "module": "src/index.ts",
   "type": "module",
   "private": true,
@@ -42,7 +42,7 @@
   "dependencies": {
     "@hono/zod-validator": "~0.7.6",
     "@sudobility/mixr_types": "^0.0.37",
-    "@sudobility/subscription_service": "^1.0.38",
+    "@sudobility/subscription_service": "^1.0.39",
     "@sudobility/types": "^1.11.3",
     "drizzle-orm": "~0.45.4",
     "firebase-admin": "~13.10.0",
