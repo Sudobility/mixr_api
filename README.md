@@ -87,6 +87,23 @@ All routes return `{ success, data?, error?, count?, ... }`.
 - `POST /api/users/me/favorites`, `DELETE /api/users/me/favorites/:recipeId`
 - `GET /api/v1/users/:userId/subscriptions` -- subscription status (own user only)
 
+### MCP server
+
+The API serves its own MCP server (`@sudobility/mcp_service`), one tool per
+route above, each calling the route in-process as the signed-in user.
+
+- `POST /mcp` -- the MCP endpoint (Streamable HTTP)
+- `GET /mcp/info` -- MCP URL, plugin URL, skills (for app UIs)
+- `GET /mcp/plugin.zip` -- Claude plugin: the skills in `skills/` + MCP config
+- `/oauth/*`, `/.well-known/oauth-*` -- OAuth sign-in for MCP clients. The
+  user approves in the web app at `<APP_URL>/oauth/authorize` (default
+  `https://mixr.app` in production; see `src/mcp/consent.ts` for the
+  development fallbacks).
+
+When a route changes, its tool in `src/mcp/tools/` changes in the same commit;
+`tests/unit/mcp-coverage.test.ts` fails otherwise. The OAuth tables come from
+migration `0003_mcp_oauth_tables` (`bun run db:migrate`).
+
 ## Environment Variables
 
 Copy `.env.example` to `.env` and fill in. Required:
@@ -108,6 +125,11 @@ PORT=6174                        # default 6174
 NODE_ENV=development             # development | production | test
 CORS_ORIGINS=                    # comma-separated allowlist; defaults to '*' in dev
 TEST_DATABASE_URL=postgresql://localhost:5432/mixr_test   # used by test:db (localhost only)
+API_URL=https://api.example.com  # public origin of this API, for MCP/OAuth URLs; set in production
+APP_URL=https://mixr.app         # web app origin; MCP sign-in is approved at <APP_URL>/oauth/authorize
+FIREBASE_WEB_API_KEY=...         # dev only: Firebase WEB config (public) for a built-in approval page
+FIREBASE_WEB_AUTH_DOMAIN=        # default <FIREBASE_PROJECT_ID>.firebaseapp.com
+FIREBASE_WEB_APP_ID=             # optional
 ```
 
 ## Docker
@@ -121,6 +143,7 @@ uses a shared reusable workflow and publishes the image to Docker Hub on `main`.
 
 - `@sudobility/mixr_types` -- shared API types (dependency)
 - `@sudobility/subscription_service`, `@sudobility/types` -- subscription + common types
+- `@sudobility/mcp_service` -- the MCP server, its OAuth endpoints and plugin download
 
 ## License
 

@@ -1,75 +1,5 @@
-import { Hono } from 'hono';
-import { cors } from 'hono/cors';
-import { logger } from 'hono/logger';
-import { prettyJSON } from 'hono/pretty-json';
-import { errorHandler } from './middleware/errorHandler';
+import { app } from './app';
 import { env } from './config/env';
-import {
-  successResponse,
-  errorResponse,
-  type ApiInfoResponse,
-  type BaseResponse,
-  type HealthResponse,
-} from '@sudobility/types';
-import type { MixrErrorResponse } from '@sudobility/mixr_types';
-
-// Import routes
-import equipmentRoutes from './routes/equipment';
-import ingredientsRoutes from './routes/ingredients';
-import moodsRoutes from './routes/moods';
-import recipesRoutes from './routes/recipes';
-import usersRoutes from './routes/users';
-import subscriptionsRoutes from './routes/subscriptions';
-
-const app = new Hono();
-
-// Middleware
-app.use('*', logger());
-app.use('*', prettyJSON());
-// CORS: use CORS_ORIGINS env var in production, '*' in development
-const corsOrigin = env.CORS_ORIGINS
-  ? env.CORS_ORIGINS.split(',').map(o => o.trim())
-  : '*';
-app.use(
-  '*',
-  cors({
-    origin: corsOrigin,
-    allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowHeaders: ['Content-Type', 'Authorization'],
-  })
-);
-
-// Error handling
-app.onError(errorHandler);
-
-// Service info
-app.get('/', c => {
-  return c.json<ApiInfoResponse>({
-    name: 'MIXR API',
-    version: '0.0.1',
-    status: 'ok',
-  });
-});
-
-// Health check
-app.get('/health', c => {
-  return c.json<BaseResponse<HealthResponse>>(
-    successResponse({ status: 'healthy', version: '0.0.1' })
-  );
-});
-
-// API Routes
-app.route('/api/equipment', equipmentRoutes);
-app.route('/api/ingredients', ingredientsRoutes);
-app.route('/api/moods', moodsRoutes);
-app.route('/api/recipes', recipesRoutes);
-app.route('/api/users', usersRoutes);
-app.route('/api/v1/users', subscriptionsRoutes);
-
-// 404 handler
-app.notFound(c => {
-  return c.json<MixrErrorResponse>(errorResponse('Route not found'), 404);
-});
 
 // Start server
 const port = parseInt(env.PORT);
@@ -114,6 +44,10 @@ Available endpoints:
   GET    /api/users/me/favorites (🔐 auth required)
   POST   /api/users/me/favorites (🔐 auth required)
   DELETE /api/users/me/favorites/:recipeId (🔐 auth required)
+
+  POST   /mcp               MCP server (OAuth sign-in; one tool per route above)
+  GET    /mcp/info          MCP URL, plugin URL, skills
+  GET    /mcp/plugin.zip    Claude plugin download
 
 🔐 = Requires Firebase authentication token
 

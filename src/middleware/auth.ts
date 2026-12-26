@@ -1,6 +1,15 @@
 import type { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import { auth, isFirebaseEnabled } from '../config/firebase';
+import { isFirebaseEnabled, verifyFirebaseIdToken } from '../config/firebase';
+import { mcp } from '../mcp';
+
+/**
+ * The one verifier both middlewares use. Besides Firebase ID tokens it accepts
+ * the MCP server's access tokens (`mcpat_...`), resolved to the user who
+ * approved the connection: MCP tools reach the routes carrying one. Only
+ * uid, email and email_verified are read from the result.
+ */
+const verifyIdToken = mcp.wrapVerifyIdToken(verifyFirebaseIdToken);
 
 /** User information extracted from a Firebase auth token */
 export interface AuthUser {
@@ -44,7 +53,7 @@ export async function requireAuth(c: Context, next: Next) {
   const token = authHeader.split('Bearer ')[1];
 
   try {
-    const decodedToken = await auth!.verifyIdToken(token);
+    const decodedToken = await verifyIdToken(token);
 
     c.set('user', {
       uid: decodedToken.uid,
@@ -80,7 +89,7 @@ export async function optionalAuth(c: Context, next: Next) {
     const token = authHeader.split('Bearer ')[1];
 
     try {
-      const decodedToken = await auth!.verifyIdToken(token);
+      const decodedToken = await verifyIdToken(token);
 
       c.set('user', {
         uid: decodedToken.uid,

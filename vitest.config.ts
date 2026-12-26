@@ -10,7 +10,10 @@ export default defineConfig({
     exclude: ["**/node_modules/**", "**/dist/**", "**/*.db.test.ts"],
     server: {
       deps: {
-        inline: ["@sudobility/subscription_service"],
+        inline: [
+          "@sudobility/mcp_service",
+          "@sudobility/subscription_service",
+        ],
       },
     },
   },

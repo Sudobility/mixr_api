@@ -16,6 +16,15 @@ const envSchema = z.object({
     .default('development'),
   /** Comma-separated list of allowed CORS origins. Defaults to '*' in development. */
   CORS_ORIGINS: z.string().optional(),
+  /** Public origin of this API (https://...). Used in MCP/OAuth URLs; set it in production. */
+  API_URL: z.string().optional(),
+  /** Origin of the web app (https://...). MCP sign-in is approved at <APP_URL>/oauth/authorize. */
+  APP_URL: z.string().optional(),
+  /** Firebase WEB app config (public values) for the built-in approval page (dev fallback, see src/mcp/consent.ts). */
+  FIREBASE_WEB_API_KEY: z.string().optional(),
+  /** Defaults to <FIREBASE_PROJECT_ID>.firebaseapp.com. */
+  FIREBASE_WEB_AUTH_DOMAIN: z.string().optional(),
+  FIREBASE_WEB_APP_ID: z.string().optional(),
 });
 
 function parseEnvFile(filePath: string): Record<string, string> {
@@ -103,6 +112,20 @@ function loadEnv() {
     NODE_ENV: process.env.NODE_ENV || envLocal.NODE_ENV || envFile.NODE_ENV,
     CORS_ORIGINS:
       process.env.CORS_ORIGINS || envLocal.CORS_ORIGINS || envFile.CORS_ORIGINS,
+    API_URL: process.env.API_URL || envLocal.API_URL || envFile.API_URL,
+    APP_URL: process.env.APP_URL || envLocal.APP_URL || envFile.APP_URL,
+    FIREBASE_WEB_API_KEY:
+      process.env.FIREBASE_WEB_API_KEY ||
+      envLocal.FIREBASE_WEB_API_KEY ||
+      envFile.FIREBASE_WEB_API_KEY,
+    FIREBASE_WEB_AUTH_DOMAIN:
+      process.env.FIREBASE_WEB_AUTH_DOMAIN ||
+      envLocal.FIREBASE_WEB_AUTH_DOMAIN ||
+      envFile.FIREBASE_WEB_AUTH_DOMAIN,
+    FIREBASE_WEB_APP_ID:
+      process.env.FIREBASE_WEB_APP_ID ||
+      envLocal.FIREBASE_WEB_APP_ID ||
+      envFile.FIREBASE_WEB_APP_ID,
   };
 }
 

@@ -9,7 +9,10 @@ export default defineConfig({
     fileParallelism: false,
     server: {
       deps: {
-        inline: ["@sudobility/subscription_service"],
+        inline: [
+          "@sudobility/mcp_service",
+          "@sudobility/subscription_service",
+        ],
       },
     },
   },

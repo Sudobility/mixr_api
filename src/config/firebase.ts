@@ -44,5 +44,15 @@ if (hasValidFirebaseConfig && !admin.apps.length) {
 }
 
 export const auth = firebaseAuth;
+
+/**
+ * Verify a Firebase ID token. This is the ORIGINAL verifier: it accepts only
+ * real Firebase logins. Route middleware uses the MCP-aware wrapper in
+ * `src/middleware/auth.ts`; the MCP approval endpoint uses this one.
+ */
+export async function verifyFirebaseIdToken(token: string) {
+  if (!firebaseAuth) throw new Error('Firebase is not configured');
+  return firebaseAuth.verifyIdToken(token);
+}
 export const isFirebaseEnabled = firebaseInitialized;
 export default admin;
