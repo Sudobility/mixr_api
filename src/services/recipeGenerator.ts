@@ -14,13 +14,19 @@ export {
   buildRecipePrompt,
 } from './recipeParser';
 
-// Configure OpenAI client based on whether LLM Studio endpoint is set
-const openai = new OpenAI({
-  apiKey: env.LLM_STUDIO_ENDPOINT
-    ? 'lm-studio' // LLM Studio doesn't require a real API key
-    : env.OPENAI_API_KEY, // Use OpenAI API key if no LLM Studio endpoint
-  baseURL: env.LLM_STUDIO_ENDPOINT || undefined, // Use LLM Studio endpoint if set, otherwise use default OpenAI endpoint
-});
+// Configure OpenAI client based on whether LLM Studio endpoint is set.
+// Created on first use, not at import: the OpenAI constructor throws without
+// an API key, and importing the app (tests, MCP coverage) must not need one.
+let openaiClient: OpenAI | undefined;
+function getOpenAI(): OpenAI {
+  openaiClient ??= new OpenAI({
+    apiKey: env.LLM_STUDIO_ENDPOINT
+      ? 'lm-studio' // LLM Studio doesn't require a real API key
+      : env.OPENAI_API_KEY, // Use OpenAI API key if no LLM Studio endpoint
+    baseURL: env.LLM_STUDIO_ENDPOINT || undefined, // Use LLM Studio endpoint if set, otherwise use default OpenAI endpoint
+  });
+  return openaiClient;
+}
 
 /**
  * Generate a cocktail recipe using the AI service (OpenAI or LM Studio).
@@ -41,7 +47,7 @@ export async function generateRecipe(
 
   let completion: OpenAI.Chat.Completions.ChatCompletion;
   try {
-    completion = await openai.chat.completions.create({
+    completion = await getOpenAI().chat.completions.create({
       model,
       messages: [
         {

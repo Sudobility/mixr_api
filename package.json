@@ -1,6 +1,6 @@
 {
   "name": "mixr_api",
-  "version": "0.0.46",
+  "version": "0.0.47",
   "module": "src/index.ts",
   "type": "module",
   "private": true,
